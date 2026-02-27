@@ -1,0 +1,44 @@
+name: Build Claw Jesus Windows
+
+on:
+  push:
+    branches: [main]
+  release:
+    types: [created]
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Copy mascot asset
+        run: |
+          New-Item -ItemType Directory -Force -Path assets
+          Invoke-WebRequest -Uri "https://clawrenceisthebestboy-dev.github.io/claw-jesus/mascot.jpg" -OutFile "assets/mascot.jpg"
+          Copy-Item "assets/mascot.jpg" "assets/icon.png"
+
+      - name: Build Windows installer
+        run: npm run build
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Upload installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: ClawJesus-Windows
+          path: dist/*.exe
+
+      - name: Upload to release
+        if: github.event_name == 'release'
+        uses: softprops/action-gh-release@v1
+        with:
+          files: dist/*.exe

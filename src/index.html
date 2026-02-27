@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'">
+  <title>Claw Jesus</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --gold: #D4A017; --red: #C70000; --dark: #111111;
+      --dark2: #1A1A1A; --dark3: #222222; --white: #F5F5F5;
+      --muted: rgba(255,255,255,0.6);
+    }
+    body {
+      background: var(--dark); color: var(--white);
+      font-family: -apple-system, 'Segoe UI', sans-serif;
+      height: 100vh; overflow: hidden; user-select: none;
+    }
+    .screen { width: 100%; height: 100vh; display: none; flex-direction: column; align-items: center; justify-content: center; }
+    .screen.active { display: flex; }
+
+    /* SPLASH */
+    #splash { background: var(--dark); }
+    .mascot { width: 150px; height: 150px; border-radius: 50%; border: 4px solid var(--gold); object-fit: cover; margin-bottom: 28px; box-shadow: 0 0 60px rgba(212,160,23,0.3); }
+    .app-title { font-size: 48px; font-weight: 900; color: var(--gold); letter-spacing: -1px; }
+    .app-tagline { font-size: 16px; color: var(--muted); margin-top: 10px; }
+
+    /* FIRST RUN */
+    #firstrun { background: var(--dark); padding: 40px; text-align: center; }
+    #firstrun h2 { font-size: 32px; font-weight: 800; color: var(--gold); margin-bottom: 10px; }
+    #firstrun p { color: var(--muted); margin-bottom: 28px; font-size: 15px; }
+    .checklist { list-style: none; text-align: left; margin: 0 auto 32px; max-width: 360px; }
+    .checklist li { padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.06); color: var(--muted); display: flex; gap: 10px; align-items: center; font-size: 14px; }
+    .checklist li::before { content: "✓"; color: var(--gold); font-weight: 700; }
+
+    /* DASHBOARD */
+    #dashboard { background: var(--dark); padding: 0; justify-content: flex-start; }
+    .header { width: 100%; display: flex; justify-content: space-between; align-items: center; padding: 20px 32px; border-bottom: 1px solid rgba(255,255,255,0.08); }
+    .header-title { font-size: 20px; font-weight: 800; color: var(--gold); }
+    .status-dot { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; padding: 28px 32px; width: 100%; }
+    .card {
+      background: var(--dark2); border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 14px; padding: 28px; cursor: pointer;
+      transition: all 0.2s; text-align: center;
+    }
+    .card:hover { border-color: rgba(212,160,23,0.5); background: rgba(255,255,255,0.04); transform: translateY(-2px); }
+    .card-icon { font-size: 32px; margin-bottom: 12px; }
+    .card-title { font-size: 16px; font-weight: 700; margin-bottom: 6px; }
+    .card-desc { font-size: 12px; color: var(--muted); line-height: 1.4; }
+    .footer-ver { font-size: 11px; color: rgba(255,255,255,0.2); padding: 12px 32px; }
+
+    /* ACTION */
+    #action { background: var(--dark); padding: 0; justify-content: flex-start; }
+    .action-header { width: 100%; display: flex; align-items: center; gap: 12px; padding: 16px 24px; border-bottom: 1px solid rgba(255,255,255,0.08); }
+    .back-btn { background: none; border: none; color: var(--gold); cursor: pointer; font-size: 14px; display: flex; align-items: center; gap: 4px; }
+    .action-title { font-size: 17px; font-weight: 700; }
+    .progress-bar { width: calc(100% - 48px); margin: 12px 24px; height: 4px; background: rgba(255,255,255,0.1); border-radius: 2px; overflow: hidden; }
+    .progress-fill { height: 100%; background: var(--gold); width: 0%; transition: width 0.3s; animation: progress-anim 2s infinite; }
+    @keyframes progress-anim { 0%{width:10%} 50%{width:80%} 100%{width:95%} }
+    .log { flex: 1; width: 100%; overflow-y: auto; padding: 12px 24px; font-family: 'Courier New', monospace; font-size: 12px; background: #0a0a0a; color: #4ec9b0; }
+    .log div { padding: 2px 0; }
+    .done-btn { margin: 16px 24px; background: var(--gold); color: #111; border: none; padding: 12px 28px; border-radius: 8px; font-size: 14px; font-weight: 700; cursor: pointer; }
+
+    /* BUTTONS */
+    .btn { background: var(--gold); color: #111; border: none; padding: 14px 36px; border-radius: 10px; font-size: 16px; font-weight: 800; cursor: pointer; transition: transform 0.1s; }
+    .btn:hover { transform: scale(1.02); }
+    .btn:active { transform: scale(0.98); }
+  </style>
+</head>
+<body>
+
+<!-- SPLASH -->
+<div class="screen active" id="splash">
+  <img src="../assets/mascot.jpg" class="mascot" alt="Claw Jesus" onerror="this.style.display='none';document.getElementById('mascot-emoji').style.display='block'">
+  <div id="mascot-emoji" style="font-size:100px;display:none;margin-bottom:28px;">🦞</div>
+  <div class="app-title">Claw Jesus</div>
+  <div class="app-tagline">Your AI Setup Savior 🙏</div>
+</div>
+
+<!-- FIRST RUN -->
+<div class="screen" id="firstrun">
+  <img src="../assets/mascot.jpg" class="mascot" style="width:100px;height:100px" alt="" onerror="this.style.display='none'">
+  <h2>Welcome to Claw Jesus</h2>
+  <p>Let's set up your AI environment.<br>This will install OpenClaw and Ollama on your PC.</p>
+  <ul class="checklist">
+    <li>Installs OpenClaw (your AI assistant)</li>
+    <li>Installs Ollama (local AI models)</li>
+    <li>Starts your AI gateway automatically</li>
+    <li>Requires internet connection</li>
+  </ul>
+  <button class="btn" onclick="startInstall()">⬇️ Install Now</button>
+  <p style="margin-top:14px;font-size:12px;color:rgba(255,255,255,0.25)">May take a few minutes. Do not close this window.</p>
+</div>
+
+<!-- ACTION VIEW -->
+<div class="screen" id="action">
+  <div class="action-header">
+    <button class="back-btn" onclick="goBack()" id="back-btn" disabled>← Dashboard</button>
+    <span class="action-title" id="action-title">Running...</span>
+  </div>
+  <div class="progress-bar" id="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+  <div class="log" id="log"></div>
+  <button class="done-btn" id="done-btn" style="display:none" onclick="goBack()">✓ Back to Dashboard</button>
+</div>
+
+<!-- DASHBOARD -->
+<div class="screen" id="dashboard">
+  <div class="header">
+    <span class="header-title">🦞 Claw Jesus</span>
+    <span class="status-dot"><span class="dot"></span> Ready</span>
+  </div>
+  <div class="grid">
+    <div class="card" onclick="runAction('Install', 'install.ps1')">
+      <div class="card-icon">⬇️</div>
+      <div class="card-title">Install</div>
+      <div class="card-desc">Install OpenClaw + Ollama fresh on this PC</div>
+    </div>
+    <div class="card" onclick="runAction('Save Snapshot', 'snapshot.ps1')">
+      <div class="card-icon">📸</div>
+      <div class="card-title">Save Snapshot</div>
+      <div class="card-desc">Capture current state as a restore point</div>
+    </div>
+    <div class="card" onclick="runAction('Reset', 'reset.ps1')">
+      <div class="card-icon">🔄</div>
+      <div class="card-title">Reset</div>
+      <div class="card-desc">Wipe and restore to last saved snapshot</div>
+    </div>
+    <div class="card" onclick="runAction('Status', 'status.ps1')">
+      <div class="card-icon">🩺</div>
+      <div class="card-title">Status</div>
+      <div class="card-desc">Check versions, health, and snapshots</div>
+    </div>
+  </div>
+  <div class="footer-ver">v1.0.0 — Windows Edition</div>
+</div>
+
+<script>
+  async function init() {
+    setTimeout(async () => {
+      const firstRun = await window.clawjesus.isFirstRun();
+      show(firstRun ? 'firstrun' : 'dashboard');
+    }, 2000);
+  }
+
+  function show(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+  }
+
+  async function startInstall() {
+    document.getElementById('action-title').textContent = 'Installing...';
+    document.getElementById('log').innerHTML = '';
+    document.getElementById('done-btn').style.display = 'none';
+    document.getElementById('back-btn').disabled = true;
+    document.getElementById('progress-bar').style.display = 'block';
+    show('action');
+
+    window.clawjesus.onScriptOutput((line) => {
+      const log = document.getElementById('log');
+      const div = document.createElement('div');
+      div.textContent = line;
+      log.appendChild(div);
+      log.scrollTop = log.scrollHeight;
+    });
+
+    await window.clawjesus.runScript('install.ps1');
+    window.clawjesus.removeOutputListener();
+    document.getElementById('progress-bar').style.display = 'none';
+    document.getElementById('done-btn').style.display = 'block';
+    document.getElementById('back-btn').disabled = false;
+    await window.clawjesus.markLaunched();
+    document.getElementById('done-btn').onclick = () => show('dashboard');
+  }
+
+  async function runAction(title, script) {
+    document.getElementById('action-title').textContent = title;
+    document.getElementById('log').innerHTML = '';
+    document.getElementById('done-btn').style.display = 'none';
+    document.getElementById('back-btn').disabled = true;
+    document.getElementById('progress-bar').style.display = 'block';
+    show('action');
+
+    window.clawjesus.onScriptOutput((line) => {
+      const log = document.getElementById('log');
+      const div = document.createElement('div');
+      div.textContent = line;
+      log.appendChild(div);
+      log.scrollTop = log.scrollHeight;
+    });
+
+    await window.clawjesus.runScript(script);
+    window.clawjesus.removeOutputListener();
+    document.getElementById('progress-bar').style.display = 'none';
+    document.getElementById('done-btn').style.display = 'block';
+    document.getElementById('back-btn').disabled = false;
+  }
+
+  function goBack() { show('dashboard'); }
+
+  init();
+</script>
+</body>
+</html>
